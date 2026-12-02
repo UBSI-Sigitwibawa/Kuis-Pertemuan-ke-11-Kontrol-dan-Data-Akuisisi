@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuis Sinyal Diskrit (Discrete-Time Signals) – Kontrol dan Akuisisi Data</title>
+<style>
+:root{--navy:#14215a;--navy2:#1e3a8a;--blue:#2563eb;--light:#eef3fd;--line:#d5deef;--ok:#16a34a;--okbg:#e8f7ee;--bad:#dc2626;--badbg:#fdeceb;--txt:#1a2238;--mut:#5b6478;--bg:#f4f6fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:14px;padding:22px 24px;margin-bottom:16px}
+header.top h1{margin:0 0 4px;font-size:1.45rem}
+header.top p{margin:0;opacity:.88;font-size:.95rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 2px 8px rgba(20,33,90,.06);margin-bottom:16px}
+h2{color:var(--navy);margin-top:0}
+label{display:block;font-weight:600;margin:14px 0 5px;color:var(--navy)}
+input,select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:9px;font-size:1rem;font-family:inherit;background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--blue)}
+.btn{display:inline-block;border:0;border-radius:9px;padding:11px 20px;font-size:1rem;font-weight:600;cursor:pointer;background:var(--blue);color:#fff;font-family:inherit}
+.btn:hover{background:var(--navy2)}
+.btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.sec:hover{background:var(--light)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.info{background:var(--light);border-left:4px solid var(--blue);padding:12px 14px;border-radius:8px;font-size:.93rem;margin:14px 0}
+.err{color:var(--bad);font-size:.9rem;margin-top:10px;min-height:1.2em}
+.hidden{display:none!important}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar>i{display:block;height:100%;width:0;background:var(--blue);transition:width .25s}
+.meta{display:flex;justify-content:space-between;font-size:.88rem;color:var(--mut);flex-wrap:wrap;gap:6px}
+.qtext{font-size:1.08rem;font-weight:600;margin:10px 0 16px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:10px;cursor:pointer;background:#fff;width:100%;text-align:left;font-size:1rem;font-family:inherit;color:var(--txt)}
+.opt:hover{border-color:var(--blue);background:var(--light)}
+.opt.sel{border-color:var(--blue);background:var(--light);box-shadow:inset 0 0 0 1px var(--blue)}
+.opt b{flex:0 0 28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:16px}
+.grid button{padding:7px 0;border:1.5px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;font-weight:600;color:var(--mut);font-family:inherit}
+.grid button.done{background:var(--light);border-color:var(--blue);color:var(--navy)}
+.grid button.cur{background:var(--navy);color:#fff;border-color:var(--navy)}
+.score{text-align:center;padding:10px 0}
+.score .big{font-size:3.6rem;font-weight:800;color:var(--navy);line-height:1}
+.score .pred{font-weight:700;font-size:1.15rem;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stats div{background:var(--light);border-radius:10px;padding:10px;text-align:center}
+.stats strong{display:block;font-size:1.4rem;color:var(--navy)}
+table.id{width:100%;border-collapse:collapse;margin:10px 0}
+table.id td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.id td:first-child{width:140px;color:var(--mut)}
+.rev{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;background:#fff;break-inside:avoid;page-break-inside:avoid}
+.rev.ok{border-left:6px solid var(--ok)}
+.rev.no{border-left:6px solid var(--bad)}
+.rev h4{margin:0 0 8px;font-size:1rem}
+.ro{padding:6px 10px;border-radius:7px;margin:4px 0;font-size:.95rem}
+.ro.c{background:var(--okbg);border:1px solid var(--ok)}
+.ro.w{background:var(--badbg);border:1px solid var(--bad)}
+.exp{background:var(--light);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:.93rem}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px;color:#fff}
+.tag.ok{background:var(--ok)}.tag.no{background:var(--bad)}
+footer{text-align:center;color:var(--mut);font-size:.82rem;padding:10px}
+.printhead{display:none}
+@media(max-width:560px){.grid{grid-template-columns:repeat(6,1fr)}.stats{grid-template-columns:1fr}}
+@media print{
+ body{background:#fff}
+ .wrap{max-width:none;padding:0}
+ header.top,#screenStart,#screenQuiz,.noprint,footer{display:none!important}
+ .card{box-shadow:none;border:0;padding:0}
+ .printhead{display:block;border-bottom:3px solid var(--navy);margin-bottom:12px;padding-bottom:8px}
+ .printhead h2{margin:0}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <h1>⚡ Kuis Sinyal Diskrit (Discrete-Time Signals)</h1>
+ <p>Kontrol dan Akuisisi Data · Pertemuan 11 · Universitas Bina Sarana Informatika</p>
+</header>
+
+<!-- START -->
+<section id="screenStart" class="card">
+ <h2>Data Peserta</h2>
+ <div class="info">Materi: Sinyal diskrit, proses konversi analog ke digital, Teorema Nyquist-Shannon, aliasing, sinyal dasar, operasi waktu, dan karakterisasi sinyal. <b>30 soal pilihan ganda</b>. Kuis hanya dapat dikerjakan <b>satu kali</b> per NIM. Pembahasan dan nilai tampil setelah kuis diselesaikan.</div>
+ <label for="nama">Nama Lengkap</label>
+ <input id="nama" type="text" placeholder="Masukkan nama lengkap" autocomplete="off">
+ <label for="nim">NIM</label>
+ <input id="nim" type="text" inputmode="numeric" placeholder="Masukkan NIM" autocomplete="off">
+ <label for="prodi">Program Studi</label>
+ <select id="prodi">
+  <option>Teknik Elektro</option>
+  <option>Teknik Komputer</option>
+  <option>Teknik Industri</option>
+  <option>Sistem Informasi</option>
+  <option>Teknik Informatika</option>
+  <option>Lainnya</option>
+ </select>
+ <div class="err" id="err"></div>
+ <button class="btn" id="btnStart" style="margin-top:8px">Mulai Kuis →</button>
+</section>
+
+<!-- QUIZ -->
+<section id="screenQuiz" class="hidden">
+ <div class="card">
+  <div class="meta"><span id="who"></span><span id="answered"></span></div>
+  <div class="bar"><i id="pb"></i></div>
+  <div class="meta"><strong id="qno" style="color:var(--navy)"></strong></div>
+  <div class="qtext" id="qtext"></div>
+  <div id="opts"></div>
+  <div class="nav">
+   <button class="btn sec" id="prev">← Sebelumnya</button>
+   <button class="btn" id="next">Berikutnya →</button>
+   <button class="btn hidden" id="finish" style="background:var(--ok)">Selesai &amp; Lihat Nilai ✓</button>
+  </div>
+  <div class="grid" id="grid"></div>
+ </div>
+</section>
+
+<!-- RESULT -->
+<section id="screenResult" class="hidden">
+ <div class="card">
+  <div class="printhead"><h2>Hasil Kuis Sinyal Diskrit (Discrete-Time Signals)</h2><div>Kontrol dan Akuisisi Data · Pertemuan 11 · Universitas Bina Sarana Informatika</div></div>
+  <h2 class="noprint">Hasil Kuis</h2>
+  <table class="id" id="idtable"></table>
+  <div class="score">
+   <div class="big" id="sc"></div>
+   <div class="pred" id="pred"></div>
+  </div>
+  <div class="stats">
+   <div><strong id="sBenar"></strong>Benar</div>
+   <div><strong id="sSalah"></strong>Salah</div>
+   <div><strong id="sKosong"></strong>Tidak dijawab</div>
+  </div>
+  <div id="oldNote" class="info hidden noprint">Kuis ini sudah pernah Anda kerjakan. Berikut hasil yang tersimpan.</div>
+  <div class="nav noprint" style="margin-top:18px">
+   <button class="btn" id="btnPdf">🖨️ Simpan ke PDF</button>
+  </div>
+  <div class="info noprint">Pada jendela cetak, pilih tujuan <b>“Simpan sebagai PDF”</b> (Save as PDF).</div>
+ </div>
+ <h2 style="margin:18px 4px 10px;color:var(--navy)">Pembahasan Soal</h2>
+ <div id="review"></div>
+</section>
+<footer>© Kontrol dan Akuisisi Data – Universitas Bina Sarana Informatika</footer>
+</div>
+
+<script>
+const Q=[
+{q:"Apa yang dimaksud dengan discrete-time signal?",o:["Sinyal yang didefinisikan pada setiap nilai waktu kontinu t","Sinyal yang amplitudonya sudah dikuantisasi menjadi kode biner","Sinyal yang didefinisikan hanya pada titik-titik waktu tertentu, direpresentasikan sebagai deretan bilangan berindeks","Sinyal yang selalu berulang secara periodik"],a:2,e:"Discrete-time signal x[n] hanya didefinisikan pada titik-titik waktu tertentu dan dinyatakan sebagai deretan bilangan berindeks."},
+{q:"Pada notasi x[n], indeks waktu n wajib berupa …",o:["Bilangan bulat (integer)","Bilangan real sembarang","Bilangan pecahan","Bilangan kompleks"],a:0,e:"n harus integer. Nilai x[n] tidak didefinisikan untuk n non-integer."},
+{q:"Array nilai x[n] = {2, 4, 6, 8, 10} merepresentasikan …",o:["Sepuluh sampel sinyal","Satu sampel bernilai 30","Sinyal analog kontinu","Sampel sinyal pada 5 titik waktu berurutan"],a:3,e:"Array tersebut memiliki 5 elemen, sehingga merepresentasikan sampel sinyal pada 5 titik waktu berurutan (n = 0 sampai 4)."},
+{q:"Bagaimana kondisi amplitudo pada discrete-time signal?",o:["Diskrit (sudah dikuantisasi)","Kontinu (belum dikuantisasi)","Selalu biner","Selalu bernilai nol"],a:1,e:"Waktunya diskrit, tetapi amplitudonya masih kontinu karena belum dikuantisasi. Kuantisasi baru terjadi pada tahap berikutnya."},
+{q:"Sinyal digital dicirikan oleh …",o:["Domain waktu diskrit dan amplitudo diskrit (sudah dikuantisasi)","Domain waktu kontinu dan amplitudo kontinu","Domain waktu kontinu dan amplitudo diskrit","Domain waktu diskrit dan amplitudo kontinu"],a:0,e:"Sinyal digital diskrit pada waktu (n) dan amplitudo. Contohnya data biner komputer dan audio CD."},
+{q:"Contoh dunia nyata discrete-time signal menurut materi adalah …",o:["Data biner komputer","Gelombang suara asli","Output mentah dari tahap sampling","Audio CD"],a:2,e:"Output mentah tahap sampling adalah discrete-time signal. Gelombang suara asli adalah sinyal kontinu, sedangkan data biner dan audio CD adalah sinyal digital."},
+{q:"Urutan alur konversi analog ke digital yang benar adalah …",o:["Quantization → Sampling → Encoding","Sampling → Quantization → Encoding","Encoding → Sampling → Quantization","Sampling → Encoding → Quantization"],a:1,e:"Sinyal analog di-sampling (menghasilkan discrete-time signal), dikuantisasi ke level diskrit, lalu di-encoding menjadi sinyal digital."},
+{q:"Tahap yang menghasilkan discrete-time signal dari sinyal analog adalah …",o:["Encoding","Quantization","Anti-aliasing","Sampling"],a:3,e:"Sampling mengambil nilai sinyal berdasarkan interval waktu tetap sehingga menghasilkan discrete-time signal."},
+{q:"Hubungan antara discrete-time signal x[n] dan sinyal analog x_a(t) pada proses sampling dengan interval T adalah …",o:["x[n] = x_a(nT)","x[n] = x_a(n/T)","x[n] = x_a(T)/n","x[n] = n · x_a(T)"],a:0,e:"Sampel ke-n diambil pada waktu t = nT, sehingga x[n] = x_a(nT)."},
+{q:"Interval sampling T = 125 µs. Berapa frekuensi sampling f_s = 1/T?",o:["800 Hz","1.250 Hz","8.000 Hz","80.000 Hz"],a:2,e:"f_s = 1/(125 × 10⁻⁶ s) = 8.000 Hz = 8 kHz."},
+{q:"Syarat Teorema Nyquist-Shannon agar sinyal dapat direkonstruksi adalah …",o:["f_s < 2f_m","f_s > 2f_m","f_s = f_m","f_s = f_m/2"],a:1,e:"Frekuensi sampling harus lebih besar dari dua kali frekuensi maksimum sinyal (f_s > 2f_m)."},
+{q:"Frekuensi Nyquist (f_N) dinyatakan sebagai …",o:["f_m / 2","f_m","4f_m","2f_m"],a:3,e:"Frekuensi Nyquist f_N = 2f_m, yaitu batas bawah frekuensi sampling."},
+{q:"Audio sistem telepon mentransmisikan frekuensi maksimum f_m = 3.400 Hz. Frekuensi sampling minimum idealnya adalah …",o:["6.800 Hz","3.400 Hz","1.700 Hz","13.600 Hz"],a:0,e:"f_s minimum = 2 × 3.400 Hz = 6.800 Hz. Dalam praktik, standar industri menggunakan 8.000 Hz."},
+{q:"Sebuah sinyal memiliki f_m = 2 kHz. Nilai f_s manakah yang memenuhi syarat Nyquist-Shannon (f_s > 2f_m)?",o:["2 kHz","3 kHz","5 kHz","4 kHz"],a:2,e:"Syaratnya f_s > 4 kHz. Nilai 2 kHz dan 3 kHz terlalu rendah, sedangkan 4 kHz tepat sama dengan batas Nyquist sehingga belum memenuhi syarat f_s > 2f_m. Hanya 5 kHz yang memenuhi."},
+{q:"Fenomena aliasing adalah …",o:["Kerusakan sinyal akibat frekuensi sampling yang terlalu tinggi","Kesalahan akibat pembulatan amplitudo pada kuantisasi","Gangguan noise dari jaringan listrik PLN","Kesalahan representasi frekuensi akibat f_s terlalu rendah sehingga frekuensi tinggi menyamar sebagai frekuensi rendah"],a:3,e:"Under-sampling membuat komponen frekuensi tinggi tampak seperti frekuensi rendah (gelombang palsu/alias), sehingga bentuk sinyal asli rusak dan informasi hilang permanen."},
+{q:"Cara mencegah aliasing yang benar adalah …",o:["Menurunkan f_s di bawah batas Nyquist","Menaikkan f_s melampaui batas Nyquist dan memasang anti-aliasing filter sebelum proses sampling","Menambah jumlah bit resolusi saja","Memasang filter setelah proses encoding"],a:1,e:"Aliasing dicegah dengan f_s di atas batas Nyquist serta anti-aliasing filter sebelum sampling. Setelah terjadi, aliasing tidak dapat diperbaiki."},
+{q:"Anti-aliasing filter berupa …",o:["High-pass filter setelah ADC","Notch filter berbasis software","Low-pass filter perangkat keras yang dipasang sebelum sampling","Quantizer pada tahap kedua"],a:2,e:"Anti-aliasing filter adalah low-pass filter perangkat keras yang membuang frekuensi di atas batas Nyquist sebelum sampling dimulai."},
+{q:"Jumlah level kuantisasi dihitung dengan L = 2^B. ADC 8-bit memiliki berapa level?",o:["256 level","128 level","512 level","1.024 level"],a:0,e:"L = 2⁸ = 256 level."},
+{q:"Jika jumlah bit resolusi ADC diperbesar, maka quantization error …",o:["Makin besar","Makin kecil","Tidak berubah","Tidak berkaitan dengan resolusi"],a:1,e:"Makin banyak level, jarak antarlevel makin rapat sehingga kesalahan pembulatan (quantization error) makin kecil."},
+{q:"Pernyataan yang benar tentang tahap encoding adalah …",o:["Mengambil sampel pada setiap interval T","Membulatkan amplitudo ke level diskrit terdekat","Menyaring frekuensi tinggi dari sinyal","Menerjemahkan level yang sudah dikuantisasi menjadi kode biner, misalnya Level 3 menjadi 0011"],a:3,e:"Encoding menerjemahkan level terkuantisasi menjadi kode biner. Pada materi: Level 3 = 0011, Level 2 = 0010, Level 1 = 0001, Level 0 = 0000."},
+{q:"Impulse signal (unit sample) δ[n] adalah sinyal yang …",o:["Bernilai 1 untuk semua n ≥ 0","Bernilai aⁿ","Bernilai 1 hanya saat n = 0 dan 0 untuk n lainnya","Berbentuk A cos(ω₀n + φ)"],a:2,e:"δ[n] bernilai 1 hanya pada n = 0. Sinyal ini digunakan untuk menguji impulse response filter digital."},
+{q:"Unit step u[n] didefinisikan sebagai …",o:["1 untuk n ≥ 0 dan 0 untuk n < 0","1 hanya saat n = 0","1 untuk n < 0 dan 0 untuk n ≥ 0","Meluruh secara eksponensial"],a:0,e:"u[n] bernilai 1 untuk n ≥ 0 dan 0 untuk n < 0, ibarat sakelar yang dihidupkan tiba-tiba. Pada NumPy: np.where(n >= 0, 1, 0)."},
+{q:"Sinyal eksponensial x[n] = aⁿ dengan a = 1,5 akan …",o:["Meluruh secara stabil","Konstan pada nilai 1","Tumbuh tanpa batas (tidak stabil)","Berosilasi periodik"],a:1,e:"Jika 0 < a < 1 amplitudo meluruh stabil, sedangkan jika a > 1 amplitudo meledak dan sistem tidak stabil. Dengan a = 1,5 sinyal tumbuh tanpa batas."},
+{q:"Sinyal sinusoidal diskrit x[n] = A cos(ω₀n + φ) bersifat periodik hanya jika …",o:["ω₀ bilangan bulat","Amplitudo A > 1","Rasio ω₀/2π bilangan rasional","Fasa φ = 0"],a:2,e:"Sinusoida diskrit periodik hanya bila ω₀/2π rasional."},
+{q:"Frekuensi sudut digital ω₀ = 2π f₀/f_s. Jika f₀ = 1 kHz dan f_s = 8 kHz, maka ω₀ = …",o:["π/2","π/8","2π","π/4"],a:3,e:"ω₀ = 2π × (1.000/8.000) = 2π/8 = π/4 rad/sampel."},
+{q:"Sinyal kompleks x[n] = 3 + j4 memiliki magnitudo …",o:["5","7","12","3"],a:0,e:"|x[n]| = √(3² + 4²) = √25 = 5. Fasenya atan2(4,3) ≈ 53,13°, sehingga bentuk polarnya 5e^{j53,13°}."},
+{q:"Operasi x[n − k] pada discrete-time signal menyebabkan sinyal …",o:["Bergeser ke kiri (advance)","Bergeser ke kanan (delay/terlambat)","Terbalik terhadap sumbu n = 0","Amplitudonya diperbesar k kali"],a:1,e:"x[n − k] menggeser sinyal ke kanan (delay), sedangkan x[n + k] menggeser ke kiri (advance)."},
+{q:"Operasi x[−n] (time reversal) menghasilkan …",o:["Pergeseran sinyal ke kanan","Perubahan amplitudo sinyal","Pergeseran sinyal ke kiri","Sinyal terlipat simetris seperti bercermin pada sumbu vertikal n = 0"],a:3,e:"Time reversal melipat sinyal secara simetris terhadap sumbu vertikal n = 0."},
+{q:"Sinyal yang memenuhi x[−n] = −x[n] disebut …",o:["Sinyal genap (even)","Sinyal periodik","Sinyal ganjil (odd), yaitu antisimetri terhadap titik asal","Sinyal impulse"],a:2,e:"Sinyal genap memenuhi x[−n] = x[n], sedangkan sinyal ganjil memenuhi x[−n] = −x[n]."},
+{q:"Energi sinyal dihitung dengan E = Σ|x[n]|². Berapa energi sinyal x[n] = {1, 2, 2}?",o:["9","5","3","27"],a:0,e:"E = 1² + 2² + 2² = 1 + 4 + 4 = 9."}
+];
+
+const KEY='kuis_p11_kad_';
+const $=id=>document.getElementById(id);
+let user={},ans=new Array(Q.length).fill(null),cur=0;
+
+function show(id){['screenStart','screenQuiz','screenResult'].forEach(s=>$(s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+$('btnStart').onclick=()=>{
+ const nama=$('nama').value.trim(),nim=$('nim').value.trim(),prodi=$('prodi').value;
+ if(nama.length<3){$('err').textContent='Nama lengkap wajib diisi.';return}
+ if(!/^[0-9A-Za-z\-]{5,20}$/.test(nim)){$('err').textContent='NIM tidak valid. Isi NIM dengan benar (minimal 5 karakter).';return}
+ $('err').textContent='';
+ user={nama,nim,prodi};
+ const saved=store(KEY+nim.toLowerCase());
+ if(saved){try{const r=JSON.parse(saved);user=r.user;ans=r.ans;r.time&&(user.time=r.time);showResult(true);return}catch(e){}}
+ $('who').textContent=nama+' · '+nim+' · '+prodi;
+ cur=0;buildGrid();render();show('screenQuiz');
+};
+
+function buildGrid(){
+ const g=$('grid');g.innerHTML='';
+ Q.forEach((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.onclick=()=>{cur=i;render()};g.appendChild(b)});
+}
+function render(){
+ const q=Q[cur];
+ $('qno').textContent='Soal '+(cur+1)+' dari '+Q.length;
+ $('qtext').textContent=q.q;
+ const box=$('opts');box.innerHTML='';
+ q.o.forEach((t,i)=>{
+  const b=document.createElement('button');b.className='opt'+(ans[cur]===i?' sel':'');
+  const l=document.createElement('b');l.textContent='ABCD'[i];
+  const s=document.createElement('span');s.textContent=t;
+  b.append(l,s);b.onclick=()=>{ans[cur]=i;render()};box.appendChild(b);
+ });
+ const n=ans.filter(x=>x!==null).length;
+ $('answered').textContent='Terjawab: '+n+'/'+Q.length;
+ $('pb').style.width=(n/Q.length*100)+'%';
+ $('prev').disabled=cur===0;
+ $('next').classList.toggle('hidden',cur===Q.length-1);
+ $('finish').classList.toggle('hidden',cur!==Q.length-1);
+ [...$('grid').children].forEach((b,i)=>{b.className=(ans[i]!==null?'done':'')+(i===cur?' cur':'')});
+}
+$('prev').onclick=()=>{if(cur>0){cur--;render()}};
+$('next').onclick=()=>{if(cur<Q.length-1){cur++;render()}};
+$('finish').onclick=()=>{
+ const n=ans.filter(x=>x===null).length;
+ const msg=n?('Masih ada '+n+' soal belum dijawab. Selesaikan kuis sekarang?'):'Selesaikan kuis dan lihat nilai? Jawaban tidak dapat diubah setelah ini.';
+ if(!confirm(msg))return;
+ user.time=new Date().toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'});
+ store(KEY+user.nim.toLowerCase(),JSON.stringify({user,ans,time:user.time}));
+ showResult(false);
+};
+
+function showResult(old){
+ let benar=0,kosong=0;
+ ans.forEach((a,i)=>{if(a===null)kosong++;else if(a===Q[i].a)benar++});
+ const salah=Q.length-benar-kosong;
+ const nilai=Math.round(benar/Q.length*100);
+ const t=$('idtable');t.innerHTML='';
+ [['Nama',user.nama],['NIM',user.nim],['Program Studi',user.prodi],['Waktu',user.time||new Date().toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'})]].forEach(r=>{
+  const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');
+  a.textContent=r[0];b.textContent=r[1];b.style.fontWeight='600';tr.append(a,b);t.appendChild(tr);
+ });
+ $('sc').textContent=nilai;
+ const p=nilai>=85?['Sangat Baik','#16a34a']:nilai>=70?['Baik','#2563eb']:nilai>=55?['Cukup','#d97706']:['Perlu Belajar Lagi','#dc2626'];
+ $('pred').textContent=p[0];$('pred').style.color=p[1];
+ $('sBenar').textContent=benar;$('sSalah').textContent=salah;$('sKosong').textContent=kosong;
+ $('oldNote').classList.toggle('hidden',!old);
+ const rv=$('review');rv.innerHTML='';
+ Q.forEach((q,i)=>{
+  const ok=ans[i]===q.a;
+  const d=document.createElement('div');d.className='rev '+(ok?'ok':'no');
+  const h=document.createElement('h4');h.textContent=(i+1)+'. '+q.q;
+  const tag=document.createElement('span');tag.className='tag '+(ok?'ok':'no');tag.textContent=ok?'Benar':(ans[i]===null?'Tidak dijawab':'Salah');
+  h.appendChild(tag);d.appendChild(h);
+  q.o.forEach((t,j)=>{
+   if(j===q.a||j===ans[i]){
+    const o=document.createElement('div');o.className='ro '+(j===q.a?'c':'w');
+    o.textContent='ABCD'[j]+'. '+t+(j===q.a?'  ✓ Jawaban benar':'  ✗ Jawaban Anda');
+    d.appendChild(o);
+   }
+  });
+  const e=document.createElement('div');e.className='exp';
+  const s=document.createElement('b');s.textContent='Pembahasan: ';
+  e.append(s,document.createTextNode(q.e));d.appendChild(e);rv.appendChild(d);
+ });
+ show('screenResult');
+}
+$('btnPdf').onclick=()=>{
+ const old=document.title;
+ document.title='Hasil_Kuis_P11_'+user.nim+'_'+user.nama.replace(/\s+/g,'_');
+ window.print();
+ setTimeout(()=>document.title=old,500);
+};
+</script>
+</body>
+</html>
